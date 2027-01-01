@@ -18,7 +18,7 @@ import {
   TEST_FILE_PATTERNS,
   TYPESCRIPT_DECLARATION_FILE_PATTERNS,
 } from '../lib/patterns.js';
-import { convertErrorsToWarnings } from '../lib/utils.js';
+import { convertErrorsToWarnings, isOptionSupported } from '../lib/utils.js';
 
 export default defineConfig(
   {
@@ -54,9 +54,15 @@ export default defineConfig(
             },
           ],
           '@typescript-eslint/prefer-namespace-keyword': 'warn',
-          ...convertErrorsToWarnings(unicorn.configs['flat/recommended'].rules),
+          ...convertErrorsToWarnings(unicorn.configs.recommended.rules),
           'unicorn/switch-case-braces': ['warn', 'avoid'],
-          'unicorn/better-regex': ['warn', { sortCharacterClasses: false }],
+          // rule was removed in v65 (only a deprecated stub without options remains)
+          ...(isOptionSupported(
+            unicorn.rules?.['better-regex']?.meta?.schema || [],
+            'sortCharacterClasses',
+          ) && {
+            'unicorn/better-regex': ['warn', { sortCharacterClasses: false }],
+          }),
           'unicorn/no-useless-undefined': ['warn', { checkArguments: false }],
           'unicorn/consistent-function-scoping': [
             'warn',
@@ -72,7 +78,9 @@ export default defineConfig(
           'no-case-declarations': 'off',
           '@typescript-eslint/consistent-indexed-object-style': 'off',
           'unicorn/prevent-abbreviations': 'off',
+          'unicorn/name-replacements': 'off', // prevent-abbreviations was renamed in v68
           'unicorn/no-array-for-each': 'off',
+          'unicorn/no-for-each': 'off', // no-array-for-each was renamed in v66
           'unicorn/no-array-reduce': 'off',
           'unicorn/no-array-callback-reference': 'off',
           'unicorn/no-null': 'off',
